@@ -1,6 +1,5 @@
 import { ReactNode } from 'react';
 import { useDropzone } from 'react-dropzone';
-import clsx from 'clsx';
 
 interface Props {
   onDrop: {
@@ -15,10 +14,9 @@ const StyledDropzone = ({ onDrop, children }: Props) => {
   return (
     <div
       {...getRootProps()}
-      className={clsx(
-        'cursor-pointer border-2 border-dashed rounded-lg p-4 select-none focus:outline-none active:outline-none focus-visible:border-solid',
-        isDragAccept ? 'border-[#8bff8b] text-[#8bff8b]' : 'border-white',
-      )}
+      className={`cursor-pointer border-2 border-dashed rounded-lg p-4 select-none focus:outline-none active:outline-none focus-visible:border-solid ${
+        isDragAccept ? 'border-[#8bff8b] text-[#8bff8b]' : 'border-white'
+      }`}
     >
       <input {...getInputProps()} />
       {children}
