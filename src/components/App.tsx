@@ -4,6 +4,7 @@ import UpdatePrompt from './UpdatePrompt';
 import CookieConsent from './CookieConsent';
 import { convertSnapmaticToJpeg } from '../helpers/util';
 import { trackEvent } from '../helpers/analytics';
+import { useHoldBackgroundUpdates } from '../helpers/appUpdate';
 import JSZip from 'jszip';
 
 const buttonClass =
@@ -18,6 +19,7 @@ const App = () => {
   const [images, setImages] = useState<Image[]>([]);
   const [zipUrl, setZipUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  useHoldBackgroundUpdates(loading || images.length > 0);
 
   const zipFilesAndSetUrl = async (files: File[]) => {
     if (files.length > 1) {
