@@ -13,6 +13,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'prompt',
+      injectRegister: false,
       manifest: {
         short_name: 'GTA V Snapmatic to JPEG Converter',
         theme_color: '#000000',

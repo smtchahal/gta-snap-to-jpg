@@ -1,9 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import App from '../App';
 import userEvent from '@testing-library/user-event';
 import * as fs from 'fs';
 import { vi } from 'vitest';
 import * as analytics from '../../helpers/analytics';
+import { applyUpdatesInBackground, offerUpdate } from '../../helpers/appUpdate';
 
 vi.mock('vanilla-cookieconsent/dist/cookieconsent.css', () => ({}));
 vi.mock('vanilla-cookieconsent', () => ({ run: vi.fn() }));
@@ -57,7 +58,30 @@ const [validFile1, validFile2] = ['snapmatic1', 'snapmatic2'].map(
     ),
 );
 
+function sendToBackground() {
+  vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+  document.dispatchEvent(new Event('visibilitychange'));
+}
+
 describe('App', () => {
+  it('keeps converted images through a pending app update until cleared', async () => {
+    const apply = vi.fn();
+    const stop = applyUpdatesInBackground();
+    render(<App />);
+    await uploadAndCheck(selectAndGetFileInput(), [validFile1]);
+    await checkConvertedFiles([validFile1]);
+
+    act(() => offerUpdate(apply));
+    sendToBackground();
+    expect(apply).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByTitle(/clear all images/i));
+    sendToBackground();
+    expect(apply).toHaveBeenCalledOnce();
+    stop();
+    vi.restoreAllMocks();
+  });
+
   let trackEventSpy: ReturnType<typeof vi.spyOn>;
 
   beforeEach(() => {
